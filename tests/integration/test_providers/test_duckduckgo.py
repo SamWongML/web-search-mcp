@@ -86,6 +86,7 @@ class TestDuckDuckGoProvider:
             # Verify text was called with correct parameters
             mock_ddgs.text.assert_called_once()
             call_kwargs = mock_ddgs.text.call_args
+            assert call_kwargs[0][0] == "python"
             assert call_kwargs[1]["safesearch"] == "off"
             assert call_kwargs[1]["timelimit"] is None
 
@@ -106,8 +107,8 @@ class TestDuckDuckGoProvider:
             )
 
             call_kwargs = mock_ddgs.text.call_args
-            assert "site:example.com" in call_kwargs[1]["keywords"]
-            assert "-site:ads.example.com" in call_kwargs[1]["keywords"]
+            assert "site:example.com" in call_kwargs[0][0]
+            assert "-site:ads.example.com" in call_kwargs[0][0]
 
     @pytest.mark.asyncio
     async def test_search_with_time_range(self, provider):

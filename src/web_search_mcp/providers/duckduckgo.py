@@ -83,7 +83,7 @@ class DuckDuckGoProvider:
         # DDG search is synchronous, run in executor
         def do_search() -> list[dict[str, Any]]:
             results = ddgs.text(
-                keywords=query_string,
+                query_string,
                 region=region,
                 safesearch=safesearch,
                 timelimit=timelimit,
