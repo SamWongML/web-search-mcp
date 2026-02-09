@@ -2,7 +2,7 @@
 # Multi-stage build for minimal image size
 
 # ─── Builder Stage ───────────────────────────────────────────────
-FROM python:3.12-slim AS builder
+FROM python:3.14-slim AS builder
 
 # Install build dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -30,7 +30,7 @@ RUN uv sync --frozen --no-dev
 
 
 # ─── Runtime Stage ───────────────────────────────────────────────
-FROM python:3.12-slim AS runtime
+FROM python:3.14-slim AS runtime
 
 # Install runtime dependencies for Playwright/Crawl4AI
 RUN apt-get update && apt-get install -y --no-install-recommends \
