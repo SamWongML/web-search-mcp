@@ -4,7 +4,6 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 
-import httpx
 import pytest
 import respx
 from httpx import Response
@@ -51,9 +50,7 @@ class TestSSLIntegrationWithMockedRequests:
 
     @pytest.mark.asyncio
     @respx.mock
-    async def test_provider_request_with_ssl_disabled(
-        self, mock_settings_ssl_disabled
-    ):
+    async def test_provider_request_with_ssl_disabled(self, mock_settings_ssl_disabled):
         """Provider should work with SSL verification disabled."""
         from web_search_mcp.providers.brave import BraveProvider
 
@@ -115,9 +112,7 @@ class TestSSLIntegrationWithMockedRequests:
         """Health check should use SSL configuration."""
         from web_search_mcp.utils.health import HealthChecker
 
-        respx.head("https://www.google.com").mock(
-            return_value=Response(200)
-        )
+        respx.head("https://www.google.com").mock(return_value=Response(200))
 
         settings = Settings(_env_file=None, ssl_verify=False)
 

@@ -34,13 +34,18 @@ dev = [
     "pytest>=8.0",
     "pytest-asyncio>=0.24",
     "pytest-cov>=6.0",
+    "pytest-xdist>=3.6",
     "pytest-mock>=3.14",
     "respx>=0.22",
     "inline-snapshot>=0.18",
     "testcontainers>=4.0",
     "ruff>=0.8",
-    "mypy>=1.13",
+    "pyright>=1.1.390",
+    "pre-commit>=4.0",
+    "pip-audit>=2.7.3",
     "types-requests",
+    "types-beautifulsoup4",
+    "types-lxml",
 ]
 
 [project.scripts]
@@ -54,9 +59,11 @@ build-backend = "hatchling.build"
 packages = ["src/web_search_mcp"]
 
 [tool.pytest.ini_options]
+addopts = ["--strict-markers", "--strict-config", "-ra"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+xfail_strict = true
 markers = [
     "unit: Unit tests",
     "integration: Integration tests",
@@ -64,7 +71,12 @@ markers = [
     "docker: Docker container tests",
     "slow: Slow tests",
 ]
-filterwarnings = ["ignore::DeprecationWarning"]
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning:pkg_resources.*",
+    "ignore:.*verify=<str>.*deprecated.*:DeprecationWarning:httpx\\._config",
+    "ignore:The @wait_container_is_ready decorator is deprecated.*:DeprecationWarning:testcontainers\\.core\\.waiting_utils",
+]
 
 [tool.coverage.run]
 source = ["src/web_search_mcp"]
@@ -76,7 +88,7 @@ exclude_lines = [
     "if TYPE_CHECKING:",
     "raise NotImplementedError",
 ]
-fail_under = 65
+fail_under = 75
 
 [tool.ruff]
 target-version = "py311"
@@ -90,26 +102,32 @@ ignore = ["E501"]
 [tool.ruff.lint.isort]
 known-first-party = ["web_search_mcp"]
 
-[tool.mypy]
-python_version = "3.11"
-strict = true
-warn_return_any = true
-warn_unused_ignores = true
-plugins = ["pydantic.mypy"]
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["ARG001", "ARG004", "ARG005"]
 
-[[tool.mypy.overrides]]
-module = [
-    "serpapi.*",
-    "ddgs.*",
-    "crawl4ai.*",
-    "trafilatura.*",
-    "html2text.*",
-    "diskcache.*",
-    "markdownify.*",
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.pyright]
+pythonVersion = "3.11"
+typeCheckingMode = "strict"
+include = ["src"]
+exclude = [
+    ".venv",
+    ".pytest_cache",
+    ".ruff_cache",
+    "docker",
 ]
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "readability.*"
-ignore_errors = true
-ignore_missing_imports = true
+venvPath = "."
+venv = ".venv"
+reportMissingTypeStubs = "warning"
+reportUnknownArgumentType = "none"
+reportUnknownMemberType = "none"
+reportUnknownParameterType = "none"
+reportUnknownVariableType = "none"
+reportAttributeAccessIssue = "none"
+reportUnnecessaryIsInstance = "warning"
+reportUnusedFunction = "none"
+executionEnvironments = [
+    { root = "src" },
+]

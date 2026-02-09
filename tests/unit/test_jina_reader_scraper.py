@@ -145,7 +145,8 @@ async def test_jina_discover_urls_error():
 async def test_jina_scrape_error_code():
     url = "https://example.com/bad"
     respx.get(f"https://r.jina.ai/{url}").mock(
-        return_value=Response(200, json={"code": 500, "message": "Bad"}))
+        return_value=Response(200, json={"code": 500, "message": "Bad"})
+    )
 
     scraper = JinaReaderScraper()
     result = await scraper.scrape(url)

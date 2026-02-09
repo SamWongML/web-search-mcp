@@ -1,9 +1,13 @@
 """URL discovery tool for MCP."""
 
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
+
 from mcp.server.fastmcp import Context, FastMCP
 
 from web_search_mcp.models.scrape import DiscoverResult
+
+if TYPE_CHECKING:
+    from web_search_mcp.server import AppContext
 
 
 def register(mcp: FastMCP) -> None:
@@ -13,7 +17,7 @@ def register(mcp: FastMCP) -> None:
     async def discover_urls(
         url: str,
         max_urls: int = 100,
-        ctx: Context[Any] = None,  # type: ignore[assignment, type-arg]
+        ctx: Context[Any, Any, Any] | None = None,
     ) -> dict[str, Any]:
         """
         Discover all URLs on a website starting from a base URL.
@@ -28,13 +32,14 @@ def register(mcp: FastMCP) -> None:
         Returns:
             List of discovered URLs with metadata
         """
-        from web_search_mcp.server import AppContext
-
         # Validate inputs
         max_urls = max(1, min(500, max_urls))
 
+        if ctx is None:
+            raise ValueError("Tool context is required")
+
         # Get app context
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = cast("AppContext", ctx.request_context.lifespan_context)
 
         # Perform URL discovery
         result: DiscoverResult = await app_ctx.scraper.discover_urls(

@@ -147,7 +147,9 @@ class SerpAPIProvider:
                 await client.aclose()
 
     @staticmethod
-    def _apply_domain_filters(query: str, include_domains: list[str], exclude_domains: list[str]) -> str:
+    def _apply_domain_filters(
+        query: str, include_domains: list[str], exclude_domains: list[str]
+    ) -> str:
         terms = [query]
         if include_domains:
             include_expr = " OR ".join(f"site:{domain}" for domain in include_domains)

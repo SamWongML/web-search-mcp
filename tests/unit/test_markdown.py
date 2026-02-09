@@ -87,8 +87,8 @@ class TestTruncateText:
         assert result.endswith("[Content truncated...]")
         assert "B" not in result.split("[Content truncated...]")[0]
 
-    def test_truncation_with_notice(self):
-        """Test that truncation notice is added."""
+    def test_markdown_truncation_with_notice(self):
+        """Test markdown truncation notice is added."""
         text = "A" * 100
         result = truncate_markdown(text, max_chars=50)
         assert len(result) < 100

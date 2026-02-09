@@ -1,15 +1,14 @@
 """Crawl4AI-based web scraper (browser-based, handles JavaScript)."""
 
 import time
+from collections.abc import AsyncIterable
+from typing import Any
 
 import structlog
+
 from web_search_mcp.exceptions import ScraperContentError
-from typing import Any, Iterable, Literal, TYPE_CHECKING
 from web_search_mcp.models.common import Image, Link, Metadata
 from web_search_mcp.models.scrape import DiscoverResult, ScrapeOptions, ScrapeResult
-
-if TYPE_CHECKING:
-    from web_search_mcp.server import AppContext
 from web_search_mcp.utils.content_extractor import extract_main_content
 from web_search_mcp.utils.markdown import (
     clean_markdown,
@@ -345,11 +344,16 @@ class Crawl4AIScraper:
                 dispatcher=dispatcher,
             )
 
+            if isinstance(raw_results, AsyncIterable):
+                materialized_results = [item async for item in raw_results]
+            else:
+                materialized_results = list(raw_results)
+
             formats = self._normalize_formats(options.formats)
 
             # Convert to ScrapeResult objects
             results: list[ScrapeResult] = []
-            for raw_result in raw_results:
+            for raw_result in materialized_results:
                 elapsed_ms = (time.monotonic() - start_time) * 1000
 
                 if not raw_result.success:

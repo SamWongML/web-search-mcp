@@ -32,6 +32,7 @@ class ScrapeOptions(BaseModel):
         if isinstance(v, str):
             return [v]
         return v
+
     only_main_content: bool | None = Field(
         default=None,
         description="Return only main content (default uses server setting)",

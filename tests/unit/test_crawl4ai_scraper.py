@@ -278,7 +278,9 @@ def test_build_content_text_only(monkeypatch):
 
     scraper = Crawl4AIScraper()
     options = ScrapeOptions(formats=["text"], only_main_content=True)
-    markdown, text, html_out = scraper._build_content("<html></html>", "https://example.com", options)
+    markdown, text, html_out = scraper._build_content(
+        "<html></html>", "https://example.com", options
+    )
 
     assert markdown == ""
     assert text == "Text content"

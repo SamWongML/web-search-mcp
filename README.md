@@ -13,7 +13,7 @@ A lightweight, high-performance Model Context Protocol (MCP) server for web sear
 - **Rate Limiting**: Built-in rate limiting per provider
 - **Caching**: LRU cache with configurable TTL
 - **Docker Ready**: Production-ready containerization
-- **Full Test Coverage**: Unit, integration, and E2E tests
+- **Comprehensive Tests**: Unit, integration, E2E, and Docker test suites
 
 ## Installation
 
@@ -24,7 +24,7 @@ A lightweight, high-performance Model Context Protocol (MCP) server for web sear
 uv sync
 
 # With dev dependencies
-uv sync --all-extras
+uv sync --group dev
 ```
 
 ### Using Docker
@@ -46,18 +46,18 @@ cp .env.example .env
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `HOST` | `0.0.0.0` | Server host |
-| `PORT` | `8000` | Server port |
-| `LOG_LEVEL` | `INFO` | Logging level |
-| `SERPAPI_API_KEY` | - | SerpAPI key (optional) |
-| `TAVILY_API_KEY` | - | Tavily Search API key (optional) |
-| `BRAVE_API_KEY` | - | Brave Search API key (optional) |
-| `SCRAPER_TYPE` | `trafilatura` | Scraper: `trafilatura`, `crawl4ai`, `jina` |
-| `CACHE_TTL_SECONDS` | `300` | Cache time-to-live |
-| `CACHE_MAX_SIZE` | `1000` | Maximum cache entries |
-| `SEARCH_SCRAPE_MAX_CONCURRENT` | `5` | Max concurrent scrapes in web_search |
-| `DEFAULT_SCRAPE_FORMATS` | `markdown` | Default scrape output formats |
-| `DEFAULT_ONLY_MAIN_CONTENT` | `true` | Default main-content filtering |
+| `WEBSEARCH_HOST` | `0.0.0.0` | Server host |
+| `WEBSEARCH_PORT` | `8000` | Server port |
+| `WEBSEARCH_LOG_LEVEL` | `INFO` | Logging level |
+| `WEBSEARCH_SERPAPI_KEY` | - | SerpAPI key (optional) |
+| `WEBSEARCH_TAVILY_API_KEY` | - | Tavily Search API key (optional) |
+| `WEBSEARCH_BRAVE_API_KEY` | - | Brave Search API key (optional) |
+| `WEBSEARCH_USE_BROWSER_SCRAPER` | `true` | Prefer Crawl4AI, fallback to Trafilatura |
+| `WEBSEARCH_CACHE_TTL_SECONDS` | `3600` | Cache time-to-live |
+| `WEBSEARCH_CACHE_MAX_SIZE` | `1000` | Maximum cache entries |
+| `WEBSEARCH_SEARCH_SCRAPE_MAX_CONCURRENT` | `5` | Max concurrent scrapes in `web_search` |
+| `WEBSEARCH_DEFAULT_SCRAPE_FORMATS` | `markdown` | Default scrape output formats |
+| `WEBSEARCH_DEFAULT_ONLY_MAIN_CONTENT` | `true` | Default main-content filtering |
 
 ## Usage
 
@@ -76,7 +76,7 @@ docker-compose -f docker/docker-compose.yml up
 
 ### MCP Tools
 
-The server exposes four MCP tools:
+The server exposes five MCP tools:
 
 #### 1. web_search
 
@@ -206,10 +206,10 @@ src/web_search_mcp/
 
 Providers are tried in order until one succeeds:
 
-1. **SerpAPI** (requires `SERPAPI_API_KEY`)
-2. **Tavily Search** (requires `TAVILY_API_KEY`)
-3. **Brave Search** (requires `BRAVE_API_KEY`)
-4. **DuckDuckGo** (no API key required, fallback)
+1. **Tavily Search** (requires `WEBSEARCH_TAVILY_API_KEY`)
+2. **DuckDuckGo** (always available fallback)
+3. **SerpAPI** (requires `WEBSEARCH_SERPAPI_KEY`)
+4. **Brave Search** (requires `WEBSEARCH_BRAVE_API_KEY`)
 
 ## Development
 
@@ -219,8 +219,8 @@ Providers are tried in order until one succeeds:
 # Install uv if not already installed
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Sync all dependencies including dev
-uv sync --all-extras
+# Sync dependencies, including dev tools
+uv sync --group dev
 ```
 
 ### Running Tests
@@ -254,8 +254,22 @@ uv run ruff format .
 # Lint
 uv run ruff check .
 
-# Type check
-uv run mypy src/
+# Type check (primary)
+uv run pyright
+
+# Install local pre-commit hooks
+uv run pre-commit install
+uv run pre-commit run --all-files
+```
+
+### Reproducible Dependency Workflow
+
+```bash
+# Verify lock file is current
+uv lock --check
+
+# Sync exactly from lock file
+uv sync --frozen --group dev
 ```
 
 ## Docker
@@ -292,6 +306,12 @@ docker build -f docker/Dockerfile -t web-search-mcp:latest .
 | Tavily | 1,000/month |
 | Brave Search | 2000/month |
 | DuckDuckGo | Unlimited (unofficial) |
+
+## Release Policy
+
+- Tag format: `vX.Y.Z` (for example, `v0.2.0`)
+- CI release workflow builds distributions and publishes to PyPI via Trusted Publishing (OIDC)
+- Create the `pypi` GitHub Environment before enabling production publishes
 
 ## License
 

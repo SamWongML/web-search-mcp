@@ -1,9 +1,15 @@
 """URL scraping tool for MCP."""
 
-from typing import Any
+from typing import TYPE_CHECKING, Any, Literal, cast
+
 from mcp.server.fastmcp import Context, FastMCP
 
 from web_search_mcp.models.scrape import ScrapeOptions, ScrapeResult
+
+if TYPE_CHECKING:
+    from web_search_mcp.server import AppContext
+
+ScrapeFormat = Literal["markdown", "text", "html", "raw_html"]
 
 
 def register(mcp: FastMCP) -> None:
@@ -15,14 +21,14 @@ def register(mcp: FastMCP) -> None:
         include_links: bool = True,
         include_images: bool = False,
         use_browser: bool = True,
-        formats: list[str] | str | None = None,
+        formats: list[ScrapeFormat] | ScrapeFormat | None = None,
         only_main_content: bool | None = None,
         include_tags: list[str] | None = None,
         exclude_tags: list[str] | None = None,
         wait_for_selector: str | None = None,
         max_length: int | None = None,
         max_age_seconds: int | None = None,
-        ctx: Context[Any] = None,  # type: ignore[assignment, type-arg]
+        ctx: Context[Any, Any, Any] | None = None,
     ) -> dict[str, Any]:
         """
         Scrape a single URL and return AI-friendly markdown content.
@@ -47,17 +53,20 @@ def register(mcp: FastMCP) -> None:
         Returns:
             Scraped content as markdown with metadata, links, and images
         """
-        from web_search_mcp.server import AppContext
+        if ctx is None:
+            raise ValueError("Tool context is required")
 
         # Get app context
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = cast("AppContext", ctx.request_context.lifespan_context)
 
         # Create options
+        normalized_formats: list[ScrapeFormat] | None
+        normalized_formats = [formats] if isinstance(formats, str) else formats
         options = ScrapeOptions(
             include_links=include_links,
             include_images=include_images,
             use_browser=use_browser,
-            formats=formats,
+            formats=normalized_formats,
             only_main_content=only_main_content,
             include_tags=include_tags or [],
             exclude_tags=exclude_tags or [],

@@ -272,7 +272,7 @@ def _preprocess_html(
                             el.decompose()
                 elif selector.startswith("#"):
                     # ID selector
-                    el = soup.find(id=selector[1:])  # type: ignore[assignment]
+                    el = soup.find(id=selector[1:])
                     if (
                         el
                         and hasattr(el, "decompose")

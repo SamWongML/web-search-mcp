@@ -8,7 +8,12 @@ import structlog
 from web_search_mcp.config import settings
 from web_search_mcp.models.common import Metadata
 from web_search_mcp.models.scrape import DiscoverResult, ScrapeOptions, ScrapeResult
-from web_search_mcp.utils.markdown import clean_markdown, markdown_to_text, truncate_markdown, truncate_text
+from web_search_mcp.utils.markdown import (
+    clean_markdown,
+    markdown_to_text,
+    truncate_markdown,
+    truncate_text,
+)
 
 logger = structlog.get_logger(__name__)
 

@@ -44,7 +44,9 @@ This repository hosts Web Search MCP, a Starlette + FastMCP server that exposes 
 **Common Commands**
 ```bash
 # Install deps
-uv sync --all-extras
+uv sync --group dev
+uv lock --check
+uv sync --frozen --group dev
 
 # Run server
 uv run python -m web_search_mcp
@@ -59,7 +61,8 @@ uv run pytest tests/docker/ -m docker
 # Quality
 uv run ruff format .
 uv run ruff check .
-uv run mypy src/
+uv run pyright
+uv run pre-commit run --all-files
 ```
 
 **Conventions**

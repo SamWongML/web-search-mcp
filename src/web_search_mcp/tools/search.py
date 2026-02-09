@@ -1,4 +1,4 @@
-from typing import Any, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 from mcp.server.fastmcp import Context, FastMCP
 
@@ -104,16 +104,16 @@ def register(mcp: FastMCP) -> None:
         topic: str | None = None,
         scrape_options: dict[str, Any] | ScrapeOptions | None = None,
         max_scrape_results: int | None = None,
-        ctx: Context = None,  # type: ignore[assignment, type-arg]
+        ctx: Context[Any, Any, Any] | None = None,
     ) -> dict[str, Any]:
         """
         Search the web and return results with links, titles, and metadata.
 
         Uses multiple search providers with automatic fallback:
-        1. SerpAPI (if configured)
-        2. Tavily Search (if configured)
-        3. Brave Search (if configured)
-        4. DuckDuckGo (always available)
+        1. Tavily Search (if configured)
+        2. DuckDuckGo (always available)
+        3. SerpAPI (if configured)
+        4. Brave Search (if configured)
 
         Args:
             query: Search query string (required)
@@ -136,10 +136,12 @@ def register(mcp: FastMCP) -> None:
         Returns:
             Search results with URLs, titles, snippets, and metadata
         """
-        from web_search_mcp.server import AppContext
+
+        if ctx is None:
+            raise ValueError("Tool context is required")
 
         # Get app context from lifespan
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        app_ctx = cast("AppContext", ctx.request_context.lifespan_context)
 
         cache_params = {
             "language": language,

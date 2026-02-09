@@ -256,19 +256,18 @@ class TrafilaturaScraper:
 
             # Convert metadata to dict - handle both dataclass and legacy __dict__
             meta_dict = None
-            if metadata is not None:
-                try:
-                    # Try dataclass asdict first (trafilatura 2.0+)
-                    from dataclasses import asdict
+            try:
+                # Try dataclass asdict first (trafilatura 2.0+)
+                from dataclasses import asdict
 
-                    meta_dict = asdict(metadata)  # type: ignore[call-overload]
-                except (TypeError, ImportError):
-                    # Fall back to __dict__ for older versions
-                    meta_dict = (
-                        metadata.__dict__
-                        if hasattr(metadata, "__dict__")
-                        else (metadata._asdict() if hasattr(metadata, "_asdict") else None)
-                    )
+                meta_dict = asdict(metadata)  # type: ignore[call-overload]
+            except (TypeError, ImportError):
+                # Fall back to __dict__ for older versions
+                meta_dict = (
+                    metadata.__dict__
+                    if hasattr(metadata, "__dict__")
+                    else (metadata._asdict() if hasattr(metadata, "_asdict") else None)
+                )
             return text, meta_dict
 
         # Run in executor (trafilatura is synchronous)

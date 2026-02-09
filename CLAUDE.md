@@ -31,7 +31,6 @@ uv run pytest tests/unit/test_cache.py::test_cache_set_get
 # Code quality
 uv run ruff format .
 uv run ruff check .
-uv run mypy src/
 ```
 
 ## Architecture

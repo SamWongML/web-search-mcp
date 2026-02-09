@@ -1,7 +1,6 @@
 """Additional unit tests for providers to improve branch coverage."""
 
 import builtins
-from types import SimpleNamespace
 
 import pytest
 

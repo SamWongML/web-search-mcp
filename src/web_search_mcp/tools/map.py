@@ -1,10 +1,14 @@
 """URL mapping tool for MCP."""
 
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
+
 from mcp.server.fastmcp import Context, FastMCP
 
 from web_search_mcp.models.scrape import DiscoverResult
+
+if TYPE_CHECKING:
+    from web_search_mcp.server import AppContext
 
 
 def register(mcp: FastMCP) -> None:
@@ -18,7 +22,7 @@ def register(mcp: FastMCP) -> None:
         same_domain_only: bool = True,
         include_subdomains: bool = False,
         exclude_patterns: list[str] | None = None,
-        ctx: Context[Any] = None,  # type: ignore[assignment, type-arg]
+        ctx: Context[Any, Any, Any] | None = None,
     ) -> dict[str, Any]:
         """
         Map URLs on a site with optional filters.
@@ -34,11 +38,12 @@ def register(mcp: FastMCP) -> None:
         Returns:
             List of discovered URLs with metadata
         """
-        from web_search_mcp.server import AppContext
-
         max_urls = max(1, min(500, max_urls))
 
-        app_ctx: AppContext = ctx.request_context.lifespan_context
+        if ctx is None:
+            raise ValueError("Tool context is required")
+
+        app_ctx = cast("AppContext", ctx.request_context.lifespan_context)
 
         result: DiscoverResult = await app_ctx.scraper.discover_urls(
             base_url=url,

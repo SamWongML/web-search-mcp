@@ -1,7 +1,5 @@
 """Unit tests for __main__ entrypoint."""
 
-from types import SimpleNamespace
-
 
 def test_main_invokes_uvicorn(monkeypatch):
     """Ensure main configures structlog and calls uvicorn.run."""
@@ -34,10 +32,18 @@ def test_main_invokes_uvicorn(monkeypatch):
 def test_module_main_executes(monkeypatch):
     """Ensure __main__ guard executes without errors."""
     import runpy
+    import sys
+
     import structlog
     import uvicorn
 
     monkeypatch.setattr(structlog, "configure", lambda *args, **kwargs: None)
     monkeypatch.setattr(uvicorn, "run", lambda *args, **kwargs: None)
 
-    runpy.run_module("web_search_mcp.__main__", run_name="__main__")
+    module_name = "web_search_mcp.__main__"
+    existing = sys.modules.pop(module_name, None)
+    try:
+        runpy.run_module(module_name, run_name="__main__")
+    finally:
+        if existing is not None:
+            sys.modules[module_name] = existing

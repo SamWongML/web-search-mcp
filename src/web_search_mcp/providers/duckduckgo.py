@@ -113,7 +113,9 @@ class DuckDuckGoProvider:
             logger.warning("duckduckgo_error", error=str(e))
             raise ProviderAPIError(self.name, 500, str(e)) from e
 
-    def _parse_results(self, raw_results: list[dict[str, Any]], max_results: int) -> list[SearchResult]:
+    def _parse_results(
+        self, raw_results: list[dict[str, Any]], max_results: int
+    ) -> list[SearchResult]:
         """Parse DuckDuckGo results into SearchResult objects."""
         results: list[SearchResult] = []
 
@@ -152,7 +154,9 @@ class DuckDuckGoProvider:
         return mapping.get(v)
 
     @staticmethod
-    def _apply_domain_filters(query: str, include_domains: list[str], exclude_domains: list[str]) -> str:
+    def _apply_domain_filters(
+        query: str, include_domains: list[str], exclude_domains: list[str]
+    ) -> str:
         terms = [query]
         if include_domains:
             include_expr = " OR ".join(f"site:{domain}" for domain in include_domains)

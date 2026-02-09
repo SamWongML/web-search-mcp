@@ -118,6 +118,7 @@ def markdown_to_text(markdown: str) -> str:
 
     return clean_markdown(text)
 
+
 def extract_title_from_markdown(markdown: str) -> str | None:
     """
     Extract the title (first H1) from markdown.

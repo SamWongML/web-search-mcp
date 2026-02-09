@@ -82,6 +82,7 @@ class TokenBucketLimiter:
                     return False
 
             # Wait for tokens to replenish
+            wait_time = 0.1
             async with self._lock:
                 await self._replenish()
                 if self.tokens < tokens:
@@ -89,6 +90,8 @@ class TokenBucketLimiter:
                     if timeout is not None:
                         remaining = timeout - (time.monotonic() - start_time)
                         wait_time = min(wait_time, remaining)
+                else:
+                    continue
 
             await anyio.sleep(min(wait_time, 0.1))
 

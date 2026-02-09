@@ -35,7 +35,9 @@ async def test_extract_content_with_stub(monkeypatch):
 
     scraper = TrafilaturaScraper()
     options = ScrapeOptions()
-    markdown, metadata = await scraper._extract_content("<html></html>", "https://example.com", options)
+    markdown, metadata = await scraper._extract_content(
+        "<html></html>", "https://example.com", options
+    )
 
     assert "md content" in markdown
     assert metadata.title == "Title"
@@ -52,6 +54,7 @@ async def test_get_client_returns_shared():
 @pytest.mark.asyncio
 async def test_extract_content_import_error(monkeypatch):
     import builtins
+
     from web_search_mcp.exceptions import ScraperContentError
 
     original_import = builtins.__import__
@@ -147,7 +150,9 @@ def test_build_content_text_only(monkeypatch):
 
     scraper = TrafilaturaScraper()
     options = ScrapeOptions(formats=["text"], only_main_content=True)
-    markdown, text, html_out = scraper._build_content("<html></html>", "https://example.com", options)
+    markdown, text, html_out = scraper._build_content(
+        "<html></html>", "https://example.com", options
+    )
 
     assert markdown == ""
     assert text == "Text content"
@@ -199,7 +204,9 @@ async def test_extract_content_metadata_fallback(monkeypatch):
     monkeypatch.setitem(sys.modules, "trafilatura", DummyTrafilatura)
 
     scraper = TrafilaturaScraper()
-    markdown, metadata = await scraper._extract_content("<html></html>", "https://example.com", ScrapeOptions())
+    markdown, metadata = await scraper._extract_content(
+        "<html></html>", "https://example.com", ScrapeOptions()
+    )
 
     assert "md content" in markdown
     assert metadata.title == "Title"

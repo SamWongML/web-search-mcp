@@ -27,9 +27,7 @@ class SearchQuery(BaseModel):
     exclude_domains: list[str] | None = Field(
         default=None, description="Domains to exclude (blacklist)"
     )
-    search_depth: str | None = Field(
-        default=None, description="Search depth (provider-specific)"
-    )
+    search_depth: str | None = Field(default=None, description="Search depth (provider-specific)")
     topic: str | None = Field(default=None, description="Topic filter (provider-specific)")
     scrape_options: ScrapeOptions | None = Field(
         default=None, description="Optional scrape options for search results"
