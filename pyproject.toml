@@ -42,7 +42,7 @@ dev = [
     "ruff>=0.8",
     "pyright>=1.1.390",
     "pre-commit>=4.0",
-    "pip-audit>=2.7.3",
+    "pip-audit>=2.10.0",
     "types-requests",
     "types-beautifulsoup4",
     "types-lxml",
