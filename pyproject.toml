@@ -41,7 +41,7 @@ dev = [
     "testcontainers>=4.0",
     "ruff>=0.8",
     "pyright>=1.1.390",
-    "pre-commit>=4.0",
+    "pre-commit>=4.5.1",
     "pip-audit>=2.7.3",
     "types-requests",
     "types-beautifulsoup4",
