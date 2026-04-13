@@ -8,7 +8,7 @@ license = { text = "MIT" }
 authors = [{ name = "Web Search MCP Team" }]
 
 dependencies = [
-    "mcp[cli]>=1.9.0",
+    "mcp[cli]>=1.27.0",
     "uvicorn[standard]>=0.32.0",
     "starlette>=0.41.0",
     "httpx[http2]>=0.28.0",
