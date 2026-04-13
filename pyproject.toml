@@ -40,7 +40,7 @@ dev = [
     "inline-snapshot>=0.18",
     "testcontainers>=4.0",
     "ruff>=0.8",
-    "pyright>=1.1.390",
+    "pyright>=1.1.408",
     "pre-commit>=4.0",
     "pip-audit>=2.7.3",
     "types-requests",
